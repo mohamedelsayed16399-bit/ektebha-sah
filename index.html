@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اكتبها صح — تمرين إملاء عربي يومي</title>
+<meta name="description" content="جملة عربية كل يوم: اسمعها، اكتبها، وشوف الغلط حرف بحرف مع القاعدة. كله على جهازك.">
+<meta name="theme-color" content="#2c1810">
+<style>
+  :root{--ink:#2c1810;--paper:#fdf9f3;--gold:#a9762c;--gold2:#8a5f22;--muted:#6b5b4d;--line:#e6dccd;--ok:#2e7d4f;--bad:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.8}
+  header{background:linear-gradient(160deg,#2c1810,#7a4a1d);color:#fff;padding:22px 18px 26px;text-align:center}
+  header h1{margin:0;font-size:1.35rem}
+  header p{margin:8px 0 0;font-size:.9rem;opacity:.92}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  .hidden{display:none}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
+  .badge{background:#f6efe3;border:1px solid var(--line);border-radius:999px;padding:2px 12px;color:var(--gold2);font-weight:700}
+  button{font:inherit;font-weight:600;padding:12px 18px;min-height:46px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  button.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  label.blk{display:block;font-weight:700;font-size:.95rem;margin:16px 0 6px}
+  textarea{width:100%;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;font:inherit;font-size:1.05rem;resize:vertical}
+  textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .hint{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+  .score{font-size:1.7rem;font-weight:800;margin:0}
+  .diff{font-size:1.1rem;line-height:2.2;background:#fffdf9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;word-break:break-word}
+  .diff .bad{color:var(--bad);font-weight:800;text-decoration:underline;text-decoration-thickness:2px}
+  .diff .miss{color:var(--bad);background:#fbeae8;border-radius:4px;padding:0 2px}
+  .diff .extra{color:var(--bad);background:#fbeae8;border-radius:4px;padding:0 2px;text-decoration:line-through}
+  .lbl{font-size:.8rem;color:var(--muted);margin:0 0 2px}
+  .rule{background:#f6efe3;border-right:4px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:.93rem;margin-top:12px}
+  .okline{color:var(--ok);font-weight:700}
+  footer{max-width:720px;margin:6px auto 30px;padding:0 16px;color:var(--muted);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>اكتبها صح</h1>
+  <p>جملة كل يوم: اسمعها، اكتبها، وشوف الغلط حرف بحرف والقاعدة اللي وراه.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="row">
+      <span class="badge" id="badge">جملة اليوم</span>
+      <span>سلسلة: <b id="streak">0</b> يوم</span>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button id="play" class="primary">اسمع الجملة</button>
+      <button id="slow">ببطء</button>
+    </div>
+    <p class="hint" id="speakhint"></p>
+    <label class="blk" for="typed">اكتب الجملة هنا</label>
+    <textarea id="typed" placeholder="اكتب اللي سمعته…" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="actions">
+      <button id="check" class="primary">صحّح</button>
+      <button id="reveal">ورّيني الجملة</button>
+      <button id="next">جملة تانية</button>
+    </div>
+  </div>
+  <div id="result" class="card hidden"></div>
+</main>
+<footer>بيشتغل على جهازك بس. مفيش تسجيل، مفيش تتبع، ومفيش نص بيتبعت لأي سيرفر.</footer>
+<script>
+const SENTENCES = [
+  {t:"إن العلم نور يضيء الطريق.", rule:"همزة القطع في «إن»."},
+  {t:"ذهبت إلى المدرسة مبكرا.", rule:"همزة القطع في «إلى»، والتاء المربوطة في «المدرسة»."},
+  {t:"قرأت خمس عشرة صفحة.", rule:"همزة القطع على الألف في «قرأت»، والتاء المربوطة في «صفحة»."},
+  {t:"على الشاطئ رمال ذهبية.", rule:"الألف المقصورة في «على»، والهمزة على النبرة في «الشاطئ»."},
+  {t:"مسؤول كبير زار المدينة.", rule:"الهمزة على الواو في «مسؤول»، والتاء المربوطة في «المدينة»."},
+  {t:"هذه هدية جميلة من صديقتي.", rule:"التاء المربوطة في «هدية» و«جميلة»."},
+  {t:"الفتى المجتهد نجح بامتياز.", rule:"الألف المقصورة في «الفتى»."},
+  {t:"أسئلة الطلاب كثيرة.", rule:"همزة على السطر في «أسئلة»، والتاء المربوطة في «كثيرة»."},
+  {t:"اجتمعت اللجنة في القاعة.", rule:"همزة وصل في «اجتمعت»، والتاء المربوطة في «اللجنة» و«القاعة»."},
+  {t:"سافرت إلى الإسكندرية صيفا.", rule:"همزة وصل في «الإسكندرية»."},
+  {t:"لم أجد كتابي في المكتبة.", rule:"همزة القطع في «أجد»، والتاء المربوطة في «المكتبة»."},
+  {t:"دعا المدير الموظفين إلى اجتماع.", rule:"الألف المقصورة في «دعا»، وهمزة القطع في «إلى»."}
+];
+
+const $ = id => document.getElementById(id);
+const AR_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g;
+const DIAC = /[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g;
+
+function norm(s){
+  return (s || '')
+    .replace(/\r\n?/g,'\n')
+    .replace(DIAC,'')
+    .replace(AR_DIGITS, c => String(c.charCodeAt(0) >= 0x06F0 ? c.charCodeAt(0) - 0x06F0 : c.charCodeAt(0) - 0x0660))
+    .replace(/[ \t\u00A0]+/g,' ')
+    .replace(/\s*\n\s*/g,' ')
+    .trim();
+}
+
+function lcsOps(a, b){
+  const n = a.length, m = b.length;
+  const dp = [];
+  for (let i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--){
+    for (let j = m - 1; j >= 0; j--){
+      dp[i][j] = a[i] === b[j] ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+    }
+  }
+  const ops = [];
+  let i = 0, j = 0;
+  while (i < n && j < m){
+    if (a[i] === b[j]) { ops.push(['=', a[i]]); i++; j++; }
+    else if (dp[i+1][j] >= dp[i][j+1]) { ops.push(['-', a[i]]); i++; }
+    else { ops.push(['+', b[j]]); j++; }
+  }
+  while (i < n) ops.push(['-', a[i++]]);
+  while (j < m) ops.push(['+', b[j++]]);
+  return ops;
+}
+
+function classify(tCh, yCh){
+  if (tCh === undefined) return "فيه حرف زيادة: «" + yCh + "»";
+  if (yCh === undefined) return "فيه حرف ناقص: «" + tCh + "»";
+  if (tCh === 'ة' && yCh === 'ه') return "التاء المربوطة بتتكتب «ة» مش «ه».";
+  if (tCh === 'ة') return "التاء المربوطة «ة».";
+  if (tCh === 'ى' && yCh === 'ي') return "الألف المقصورة بتتكتب «ى» مش «ي».";
+  if (tCh === 'ى') return "الألف المقصورة «ى».";
+  if ('أإآءؤئ'.indexOf(tCh) >= 0) return "همزة: الحرف «" + tCh + "» مش «" + yCh + "».";
+  if ('أإآءؤئ'.indexOf(yCh) >= 0) return "همزة زيادة: «" + yCh + "».";
+  if ('ًٌٍ'.indexOf(tCh) >= 0) return "التنوين.";
+  if (tCh === 'ّ') return "الشدة.";
+  return "راجع الحرف: «" + tCh + "» مش «" + yCh + "».";
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function wordsOf(s){ return s ? s.split(' ').filter(w => w.length) : []; }
+
+function wordDiff(tw, yw){
+  const n = tw.length, m = yw.length;
+  const dp = [];
+  for (let i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--){
+    for (let j = m - 1; j >= 0; j--){
+      dp[i][j] = tw[i] === yw[j] ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+    }
+  }
+  const ops = [];
+  let i = 0, j = 0;
+  while (i < n && j < m){
+    if (tw[i] === yw[j]) { ops.push(['=', tw[i]]); i++; j++; }
+    else if (dp[i+1][j] >= dp[i][j+1]) { ops.push(['-', tw[i]]); i++; }
+    else { ops.push(['+', yw[j]]); j++; }
+  }
+  while (i < n) ops.push(['-', tw[i++]]);
+  while (j < m) ops.push(['+', yw[j++]]);
+  return ops;
+}
+
+function grade(target, typed){
+  const T = norm(target), Y = norm(typed);
+  const tw = wordsOf(T), yw = wordsOf(Y);
+  const wops = wordDiff(tw, yw);
+  let good = 0, bad = 0;
+  const badWords = [];
+  for (let k = 0; k < wops.length; k++){
+    const op = wops[k];
+    if (op[0] === '=') { good++; continue; }
+    bad++;
+    if (op[0] === '-') {
+      const nxt = wops[k+1];
+      if (nxt && nxt[0] === '+') { badWords.push([op[1], nxt[1]]); k++; }
+      else badWords.push([op[1], null]);
+    } else badWords.push([null, op[1]]);
+  }
+  const score = Math.max(0, Math.min(100, Math.round(good / Math.max(tw.length, 1) * 100)));
+
+  const ops = lcsOps(T, Y);
+  let hit = 0;
+  const tgt = [], got = [];
+  let firstBad = null;
+  for (let k = 0; k < ops.length; k++){
+    const op = ops[k], ch = op[1];
+    if (op[0] === '=') { hit++; tgt.push(esc(ch)); got.push(esc(ch)); }
+    else if (op[0] === '-') {
+      tgt.push('<span class="miss">' + esc(ch) + '</span>');
+      if (!firstBad) {
+        const nxt = ops[k+1] && ops[k+1][0] === '+' ? ops[k+1][1] : undefined;
+        firstBad = classify(ch, nxt);
+      }
+    } else {
+      got.push('<span class="extra">' + esc(ch) + '</span>');
+      if (!firstBad) firstBad = classify(undefined, ch);
+    }
+  }
+  const charScore = Math.max(0, Math.min(100, Math.round(hit / Math.max(T.length, 1) * 100)));
+  return {score, charScore, tgtHtml: tgt.join(''), gotHtml: got.join(''), firstBad,
+          exact: T === Y, goodWords: good, totalWords: tw.length, badWords: badWords.slice(0, 3)};
+}
+
+let idx = 0;
+const dayOfYear = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+
+function loadStreak(){
+  try { return JSON.parse(localStorage.getItem('ektebha_streak') || '{"last":null,"n":0}'); }
+  catch(e){ return {last:null, n:0}; }
+}
+function saveStreak(s){ try { localStorage.setItem('ektebha_streak', JSON.stringify(s)); } catch(e){} }
+function todayKey(){ const d = new Date(); return d.toISOString().slice(0,10); }
+
+function paintStreak(){
+  const s = loadStreak();
+  $('streak').textContent = s.n || 0;
+}
+
+function current(){ return SENTENCES[idx % SENTENCES.length]; }
+
+function speak(rate){
+  const s = current();
+  if (!('speechSynthesis' in window)) { fallbackShow(); return; }
+  const u = new SpeechSynthesisUtterance(s.t);
+  u.lang = 'ar-EG';
+  u.rate = rate || 0.9;
+  const voices = speechSynthesis.getVoices() || [];
+  const ar = voices.filter(v => /ar/i.test(v.lang));
+  if (ar.length) u.voice = ar[0];
+  else if (voices.length) { fallbackShow(); return; }
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+let hideTimer = null;
+function fallbackShow(){
+  const el = $('speakhint');
+  el.textContent = 'مفيش صوت عربي على الجهاز ده، فالجملة هتظهر ٥ ثواني وبعدين تختفي.';
+  const s = current();
+  $('result').classList.remove('hidden');
+  $('result').innerHTML = '<p class="lbl">الجملة (٥ ثواني)</p><div class="diff">' + esc(s.t) + '</div>';
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => { $('result').classList.add('hidden'); $('result').innerHTML = ''; }, 5000);
+}
+
+function show(){
+  idx = idx % SENTENCES.length;
+  $('badge').textContent = 'جملة ' + (idx + 1) + ' من ' + SENTENCES.length;
+  $('typed').value = '';
+  $('result').classList.add('hidden');
+  $('result').innerHTML = '';
+  $('speakhint').textContent = '';
+  paintStreak();
+}
+
+$('play').addEventListener('click', () => speak(0.9));
+$('slow').addEventListener('click', () => speak(0.6));
+$('next').addEventListener('click', () => { idx = (idx + 1) % SENTENCES.length; show(); });
+
+$('reveal').addEventListener('click', () => {
+  const s = current();
+  $('result').classList.remove('hidden');
+  $('result').innerHTML = '<p class="lbl">الجملة الصح</p><div class="diff">' + esc(s.t) + '</div>' +
+    '<div class="rule"><b>القاعدة:</b> ' + esc(s.rule) + '</div>';
+});
+
+$('check').addEventListener('click', () => {
+  const typed = $('typed').value;
+  if (!norm(typed)) { $('speakhint').textContent = 'اكتب الجملة الأول.'; return; }
+  const s = current();
+  const g = grade(s.t, typed);
+  const st = loadStreak();
+  const tk = todayKey();
+  const yk = new Date(Date.now() - 864e5).toISOString().slice(0,10);
+  let n = st.n || 0;
+  if (g.score === 100 && g.charScore === 100) {
+    if (st.last === tk) { /* already counted today */ }
+    else if (st.last === yk) n = n + 1;
+    else n = 1;
+    saveStreak({last: tk, n: n});
+  }
+  paintStreak();
+
+  const head = g.exact
+    ? '<p class="score okline">١٠٠٪ — مظبوطة حرف بحرف</p>'
+    : '<p class="score">' + g.score + '٪ من الكلمات</p>' +
+      '<p class="hint">' + g.goodWords + ' من ' + g.totalWords + ' كلمة صح · الحروف ' + g.charScore + '٪</p>';
+  const fmtWord = w => w[1] === null ? '«' + esc(w[0]) + '» ناقصة'
+    : (w[0] === null ? '«' + esc(w[1]) + '» زيادة' : '«' + esc(w[0]) + '» مش «' + esc(w[1]) + '»');
+  const badList = g.badWords.length
+    ? '<div class="rule"><b>كلمات محتاجة مراجعة:</b> ' + g.badWords.map(fmtWord).join('، ') + '</div>'
+    : '';
+  const rule = (g.firstBad ? '<div class="rule"><b>أول غلط:</b> ' + esc(g.firstBad) + '<br><b>القاعدة:</b> ' + esc(s.rule) + '</div>' : '') + badList;
+  $('result').classList.remove('hidden');
+  $('result').innerHTML = head +
+    '<p class="lbl">الجملة الصح</p><div class="diff">' + g.tgtHtml + '</div>' +
+    '<p class="lbl">اللي كتبته</p><div class="diff">' + g.gotHtml + '</div>' +
+    rule +
+    '<div class="actions"><button id="share">شارك النتيجة</button></div>';
+  const sh = $('share');
+  if (sh) sh.addEventListener('click', () => share(g.score, n));
+});
+
+function share(score, n){
+  const filled = Math.max(0, Math.min(5, Math.round(score / 20)));
+  const squares = '🟩'.repeat(filled) + '⬜'.repeat(5 - filled);
+  const txt = 'اكتبها صح\n' + squares + ' ' + score + '٪\nسلسلة ' + n + ' يوم';
+  if (navigator.share) { navigator.share({text: txt}).catch(() => {}); return; }
+  if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(() => { $('speakhint').textContent = 'النتيجة اتنسخت.'; }).catch(() => {}); }
+}
+
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = () => {};
+}
+idx = dayOfYear(new Date()) % SENTENCES.length;
+show();
+</script>
+</body>
+</html>
